@@ -484,7 +484,28 @@ def exchange():
         return jsonify({"error": "This code was purchased for a different machine."}), 403
         
     days = record["days"]
-    expiry = int(time.time()) + (days * 24 * 60 * 60)
+    
+    old_payload = data.get("old_payload")
+    old_signature = data.get("old_signature")
+    
+    base_time = int(time.time())
+    private_key = serialization.load_pem_private_key(PRIVATE_KEY_PEM, password=None)
+    public_key = private_key.public_key()
+    
+    if old_payload and old_signature:
+        try:
+            sig_bytes = base64.b64decode(old_signature)
+            public_key.verify(sig_bytes, old_payload.encode('utf-8'))
+            
+            old_data = json.loads(old_payload)
+            if old_data.get("machine_id") == machine_id:
+                old_expiry = old_data.get("expiry_timestamp", 0)
+                if old_expiry > base_time:
+                    base_time = old_expiry
+        except Exception:
+            pass # Invalid signature or format, ignore and use current time
+            
+    expiry = base_time + (days * 24 * 60 * 60)
     
     payload = {
         "machine_id": machine_id,
