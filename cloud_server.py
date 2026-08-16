@@ -81,7 +81,7 @@ def get_latest_version():
 
     return jsonify({
         "version": version,
-        "url": f"https://raw.githubusercontent.com/kavathiya-ayush/CA-Converter-Releases/main/ReconX.exe?t={int(time.time())}",
+        "url": f"https://raw.githubusercontent.com/kavathiya-ayush/CA-Converter-Releases/main/CA_Bank_Converter.exe?t={int(time.time())}",
         "release_notes": "Latest Update"
     })
 
