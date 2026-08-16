@@ -72,7 +72,7 @@ def get_latest_version():
     version = "1.0.0"
     try:
         # Dynamically fetch the version from the main Github repository so Vercel never needs to be updated manually
-        resp = http_requests.get("https://raw.githubusercontent.com/kavathiya-ayush/CA-Converter-Releases/main/version.json", timeout=5)
+        resp = http_requests.get(f"https://raw.githubusercontent.com/kavathiya-ayush/CA-Converter-Releases/main/version.json?t={int(time.time())}", timeout=5)
         if resp.status_code == 200:
             version_data = resp.json()
             version = version_data.get("version", "1.0.0")
@@ -81,7 +81,7 @@ def get_latest_version():
 
     return jsonify({
         "version": version,
-        "url": f"https://raw.githubusercontent.com/kavathiya-ayush/CA-Converter-Releases/main/CA_Bank_Converter.exe?t={int(time.time())}",
+        "url": f"https://raw.githubusercontent.com/kavathiya-ayush/CA-Converter-Releases/main/ReconX.exe?t={int(time.time())}",
         "release_notes": "Latest Update"
     })
 
