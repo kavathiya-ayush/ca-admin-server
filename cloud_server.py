@@ -63,6 +63,22 @@ def sb_query(table, field, op, value):
 # ── FLASK APP ───────────────────────────────────────────────────────
 app = Flask(__name__)
 
+
+@app.route("/api/debug-all", methods=["GET"])
+def debug_all():
+    pwd = request.args.get("pwd")
+    if pwd != ADMIN_PASSWORD:
+        return "Unauthorized", 403
+    url1 = f"{SUPABASE_URL}/rest/v1/pending_payments?select=*"
+    r1 = http_requests.get(url1, headers=sb_headers(), timeout=10)
+    p_data = r1.json() if r1.status_code == 200 else r1.text
+
+    url2 = f"{SUPABASE_URL}/rest/v1/activation_codes?select=*"
+    r2 = http_requests.get(url2, headers=sb_headers(), timeout=10)
+    a_data = r2.json() if r2.status_code == 200 else r2.text
+
+    return jsonify({"pending_payments": p_data, "activation_codes": a_data})
+
 @app.route("/")
 def home():
     return "Server is running."
